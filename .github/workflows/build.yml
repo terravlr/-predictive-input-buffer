@@ -9,19 +9,9 @@ jobs:
       fail-fast: false
       matrix:
         config:
+        # Geode v6 / GD 2.2091 port: Windows only for now
         - name: Windows
           os: windows-latest
-        - name: Android32
-          os: ubuntu-latest
-          target: Android32
-        - name: Android64
-          os: ubuntu-latest
-          target: Android64
-        - name: macOS
-          os: macos-latest
-        - name: iOS
-          os: macos-latest
-          target: iOS
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
     steps:
