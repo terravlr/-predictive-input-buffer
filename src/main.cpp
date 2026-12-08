@@ -875,7 +875,9 @@ namespace {
     // Showcase mode (setting): hides the CBF watermark, the AUTO INPUTS ON tag and the AUTOPLAY
     // label, for recording showcases of your own levels. On by default in this build.
     bool showcaseMode() {
-        return Mod::get()->getSettingValue<bool>("showcase-mode");
+        // on when the setting isn't there (an older mod.json) or is switched on
+        auto* mod = Mod::get();
+        return !mod->hasSetting("showcase-mode") || mod->getSettingValue<bool>("showcase-mode");
     }
 
     void refreshWatermark() {
