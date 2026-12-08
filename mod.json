@@ -429,6 +429,12 @@
 				"Small"
 			]
 		},
+		"showcase-mode": {
+			"type": "bool",
+			"name": "Showcase mode (hide labels)",
+			"description": "Hides the CBF watermark, the AUTO INPUTS ON tag and the AUTOPLAY label, for recording showcases of your own levels. Don't use it for runs you submit or post as real completions.",
+			"default": true
+		},
 		"global-brain": {
 			"type": "bool",
 			"name": "Global Brain",
