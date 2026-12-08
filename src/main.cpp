@@ -872,6 +872,12 @@ namespace {
     // v2.14: a run outside practice where auto-release can press for you is marked on screen.
     // v2.46 watermark: whenever the buffer is on (any stage but OFF) the level shows it, and
     // can't be turned off, so runs made with the mod are recognisable.
+    // Showcase mode (setting): hides the CBF watermark, the AUTO INPUTS ON tag and the AUTOPLAY
+    // label, for recording showcases of your own levels. On by default in this build.
+    bool showcaseMode() {
+        return Mod::get()->getSettingValue<bool>("showcase-mode");
+    }
+
     void refreshWatermark() {
         if (!buf.watermark) {
             return;
@@ -879,7 +885,7 @@ namespace {
         // hidden in practice mode (practice runs can't be submitted, and on phones it sat on the
         // checkpoint buttons); always shown in normal mode while the buffer is on
         auto* layer = GameManager::get()->m_playLayer;
-        buf.watermark->setVisible(buf.enabled && !(layer && layer->m_isPracticeMode));
+        buf.watermark->setVisible(buf.enabled && !(layer && layer->m_isPracticeMode) && !showcaseMode());
         buf.watermark->setString(fmt::format("CBF  |  {}", stageText()).c_str());
     }
 
@@ -890,7 +896,7 @@ namespace {
         auto* layer = GameManager::get()->m_playLayer;
         bool on = buf.enabled && buf.autoNormalRuns && (buf.autoRelease || buf.robotAutoRelease || buf.dashAutoRelease || buf.autoClick) &&
             layer && !layer->m_isPracticeMode;
-        buf.autoTag->setVisible(on);
+        buf.autoTag->setVisible(on && !showcaseMode());
     }
 
     size_t memorySpots();
@@ -6891,10 +6897,7 @@ namespace online {
             *why = "Autoplay doesn't do platformer levels.";
             return false;
         }
-        if (!account::isLinked()) {
-            *why = "Autoplay needs this game linked to your Discord on the Click Before Frames site: open the menu, go to Account and press Link with Discord.";
-            return false;
-        }
+        // autoplay no longer needs a Discord-linked account (it runs locally)
         // test 85: 2-player levels are allowed: a macro plays both players (test 84); without one,
         // autoplay plays player 1 only
         if (layer->m_level && layer->m_level->m_twoPlayerMode) {
@@ -6934,6 +6937,7 @@ namespace online {
             autoplay.tag->setPosition({ win.width / 2.f, win.height - 26.f });
         }
         autoplay.tag->setID("autoplay-label"_spr);
+        autoplay.tag->setVisible(!showcaseMode());
         layer->addChild(autoplay.tag, 1000);
         say("autoplay on: the level is in test mode, nothing is saved as progress");
         autoplay.trailNode = CCDrawNode::create();
@@ -12409,10 +12413,6 @@ private:
         }
         std::string why;
         if (!startAutoplay(&why)) {
-            if (!account::isLinked()) {
-                s_tab = s_back = TAB_ACCOUNT;  // test 92: straight to where you link
-                rebuildPage();
-            }
             FLAlertLayer::create("Autoplay", why, "OK")->show();
             return;
         }
@@ -12520,6 +12520,7 @@ class $modify(BufEndLevelLayer, EndLevelLayer) {
 // builds the pause menu with its setup inlined, so the customSetup hook alone never ran there;
 // PlayLayer::pauseGame (below) adds it after the pause menu is shown. Never added twice.
 static void addPauseButton(CCNode* pause) {
+    return;  // this build: no button in the pause menu (the main menu one and the menu key stay)
     if (!pause || pause->getChildByID("click-before-frames-menu"_spr)) {
         return;
     }
@@ -13705,18 +13706,7 @@ class $modify(BufMenuLayer, MenuLayer) {
         if (!MenuLayer::init()) {
             return false;
         }
-        CBF_STEP("main menu: heart button");
-        auto* sprite = cbfIcon(46.f);  // test 91: the CBF icon (was a heart)
-        if (!sprite) {
-            geode::log::error("cbf-icon.png missing, no menu button");
-            return true;
-        }
-        auto* item = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(BufMenuLayer::onBufferMenu));
-        item->setID("click-before-frames-button"_spr);
-        if (auto* bottom = this->getChildByID("bottom-menu")) {
-            bottom->addChild(item);
-            bottom->updateLayout();
-        }
+        // this build: no CBF button on the main menu (open the menu with its key in a level)
         CBF_STEP("main menu: update check");
         checkForUpdate();
         CBF_STEP("main menu: done");
